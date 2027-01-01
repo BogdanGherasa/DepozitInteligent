@@ -155,7 +155,12 @@ MonoBehaviour:
     ShippingStations: 2
     RobotCount: 10
     InitialProductCount: 200
-  rackPrefab: {fileID: 0}
+  rackPrefab: {fileID: 1647860208092676308, guid: 003d8828c73b04d4c808975fe2ee78d0, type: 3}
+  floorPrefab: {fileID: 5671478748718083118, guid: 10398ce2e1749404e843a1f0501b56a8, type: 3}
+  stationPrefab: {fileID: 6753947710408048779, guid: e56c8a625b8c1dd4bb5b4a29545deea3, type: 3}
+  showTrafficArrows: 1
+  trafficArrowMaterial: {fileID: 2100000, guid: be80fb1a272e11f4ea554846db8e863b, type: 2}
+  trafficArrowColor: {r: 0.15, g: 0.2, b: 0.27, a: 1}
   floorColor: {r: 0.65, g: 0.68, b: 0.72, a: 1}
   aisleColor: {r: 0.82, g: 0.84, b: 0.86, a: 1}
   rackColor: {r: 0.25, g: 0.35, b: 0.48, a: 1}
@@ -190,6 +195,7 @@ GameObject:
   - component: {fileID: 1479412264}
   - component: {fileID: 1479412263}
   - component: {fileID: 1479412266}
+  - component: {fileID: 1479412267}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -315,6 +321,27 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
+--- !u!114 &1479412267
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1479412262}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 57d32f886878b4a4c8fc434590e6cf46, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WarehouseCameraController
+  warehouseBuilder: {fileID: 1001436226}
+  moveSpeed: 10
+  rotationSpeed: 0.2
+  minPitch: 25
+  maxPitch: 90
+  zoomSpeed: 0.12
+  minZoom: 3
+  defaultPitch: 55
+  defaultYaw: 0
 --- !u!1 &1821206246
 GameObject:
   m_ObjectHideFlags: 0

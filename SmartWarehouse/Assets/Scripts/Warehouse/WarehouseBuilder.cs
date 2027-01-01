@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class WarehouseBuilder : MonoBehaviour
@@ -5,8 +6,21 @@ public class WarehouseBuilder : MonoBehaviour
     [Header("Configuration")]
     [SerializeField] private LayoutConfig config = new LayoutConfig();
 
-    [Header("Optional Prefabs")]
+    [Header("Warehouse Prefabs")]
     [SerializeField] private GameObject rackPrefab;
+    [SerializeField] private GameObject floorPrefab;
+    [SerializeField] private GameObject stationPrefab;
+
+    [Header("Traffic Markings")]
+    [SerializeField] private bool showTrafficArrows = true;
+
+    [SerializeField] private Material trafficArrowMaterial;
+
+    [SerializeField]
+    private Color trafficArrowColor =
+        new Color(0.15f, 0.20f, 0.27f);
+
+    private Mesh trafficArrowMesh;
 
     [Header("Colors")]
     [SerializeField]
@@ -38,6 +52,7 @@ public class WarehouseBuilder : MonoBehaviour
         new Color(0.95f, 0.50f, 0.15f);
 
     public WarehouseMap Map { get; private set; }
+    public Inventory Inventory { get; private set; }
 
     private Transform warehouseRoot;
     private Transform floorRoot;
@@ -59,6 +74,7 @@ public class WarehouseBuilder : MonoBehaviour
         }
 
         Map = new WarehouseMap(config);
+        Inventory = new Inventory(Map, config);
 
         ClearWarehouse();
 
@@ -77,12 +93,153 @@ public class WarehouseBuilder : MonoBehaviour
         GenerateFloor();
         GenerateRacks();
 
+        if (showTrafficArrows)
+        {
+            GenerateTrafficArrows();
+        }
+
         Debug.Log(
             $"Warehouse generated: " +
             $"{Map.Width} x {Map.Height}, " +
             $"{Map.RackCells.Count} racks."
         );
+
+        Debug.Log(
+            $"Inventory initialized: " +
+            $"{Inventory.ProductCount} products, " +
+            $"{Inventory.FreeStorageSlots} free slots."
+        );
     }
+
+
+    private void GenerateTrafficArrows()
+    {
+        if (trafficArrowMaterial == null)
+        {
+            Debug.LogWarning("Traffic arrow material is missing.");
+            return;
+        }
+
+        List<Vector3> vertices = new();
+        List<int> triangles = new();
+
+        for (int x = 0; x < Map.Width; x++)
+        {
+            for (int y = 0; y < Map.Height; y++)
+            {
+                Vector2Int cell = new Vector2Int(x, y);
+
+                if (!Map.IsWalkable(cell))
+                    continue;
+
+                foreach (Vector2Int exit in Map.GetExits(cell))
+                {
+                    Vector2Int direction = exit - cell;
+
+                    Vector3 forward = new Vector3(
+                        direction.x,
+                        0f,
+                        direction.y
+                    ).normalized;
+
+                    Vector3 position =
+                        Map.GetWorldPosition(cell);
+
+                    position.y = 0.025f;
+                    position += forward * 0.22f;
+
+                    AddArrowGeometry(
+                        position,
+                        forward,
+                        vertices,
+                        triangles
+                    );
+                }
+            }
+        }
+
+        trafficArrowMesh = new Mesh();
+        trafficArrowMesh.name = "Traffic Arrow Mesh";
+
+        if (vertices.Count > 65535)
+        {
+            trafficArrowMesh.indexFormat =
+                UnityEngine.Rendering.IndexFormat.UInt32;
+        }
+
+        trafficArrowMesh.SetVertices(vertices);
+        trafficArrowMesh.SetTriangles(triangles, 0);
+        trafficArrowMesh.RecalculateNormals();
+        trafficArrowMesh.RecalculateBounds();
+
+        GameObject arrows = new GameObject("Traffic Arrows");
+
+        arrows.transform.SetParent(markersRoot);
+        arrows.transform.position = Vector3.zero;
+        arrows.transform.rotation = Quaternion.identity;
+
+        MeshFilter meshFilter =
+            arrows.AddComponent<MeshFilter>();
+
+        meshFilter.sharedMesh = trafficArrowMesh;
+
+        MeshRenderer meshRenderer =
+            arrows.AddComponent<MeshRenderer>();
+
+        meshRenderer.sharedMaterial = trafficArrowMaterial;
+
+        meshRenderer.shadowCastingMode =
+            UnityEngine.Rendering.ShadowCastingMode.Off;
+
+        meshRenderer.receiveShadows = false;
+
+        MaterialPropertyBlock properties =
+            new MaterialPropertyBlock();
+
+        properties.SetColor("_BaseColor", trafficArrowColor);
+
+        meshRenderer.SetPropertyBlock(properties);
+
+        Debug.Log($"Generated {vertices.Count / 7} traffic arrows.");
+    }
+
+
+
+    private void AddArrowGeometry(
+        Vector3 position,
+        Vector3 forward,
+        List<Vector3> vertices,
+        List<int> triangles)
+    {
+        Vector3 right =
+            Vector3.Cross(Vector3.up, forward).normalized;
+
+        int start = vertices.Count;
+
+        // Arrow shaft
+        vertices.Add(position - right * 0.035f - forward * 0.15f);
+        vertices.Add(position - right * 0.035f + forward * 0.035f);
+        vertices.Add(position + right * 0.035f + forward * 0.035f);
+        vertices.Add(position + right * 0.035f - forward * 0.15f);
+
+        triangles.Add(start);
+        triangles.Add(start + 1);
+        triangles.Add(start + 2);
+
+        triangles.Add(start);
+        triangles.Add(start + 2);
+        triangles.Add(start + 3);
+
+        // Arrow head
+        vertices.Add(position - right * 0.105f + forward * 0.035f);
+        vertices.Add(position + forward * 0.16f);
+        vertices.Add(position + right * 0.105f + forward * 0.035f);
+
+        triangles.Add(start + 4);
+        triangles.Add(start + 5);
+        triangles.Add(start + 6);
+    }
+
 
     private void GenerateFloor()
     {
@@ -100,20 +257,70 @@ public class WarehouseBuilder : MonoBehaviour
 
                 position.y = -0.05f;
 
-                CreateCube(
-                    $"Cell_{x}_{y}",
-                    position,
-                    new Vector3(0.98f, 0.10f, 0.98f),
-                    GetCellColor(type),
-                    floorRoot
-                );
+                if (floorPrefab != null)
+                {
+                    GameObject tile = Instantiate(
+                        floorPrefab,
+                        position,
+                        Quaternion.identity,
+                        floorRoot
+                    );
+
+                    tile.name = $"Cell_{x}_{y}";
+
+                    Renderer renderer =
+                        tile.GetComponent<Renderer>();
+
+                    MaterialPropertyBlock properties =
+                        new MaterialPropertyBlock();
+
+                    properties.SetColor(
+                        "_BaseColor",
+                        GetCellColor(type)
+                    );
+
+                    renderer.SetPropertyBlock(properties);
+                }
+                else
+                {
+                    CreateCube(
+                        $"Cell_{x}_{y}",
+                        position,
+                        new Vector3(0.98f, 0.1f, 0.98f),
+                        GetCellColor(type),
+                        floorRoot
+                    );
+                }
 
                 if (type == WarehouseCellType.Dock)
                 {
                     CreateDockMarker(cell);
                 }
+
+                if (type == WarehouseCellType.Receiving ||
+                    type == WarehouseCellType.Shipping)
+                {
+                    CreateStationMarker(cell);
+                }
             }
         }
+    }
+
+    private void CreateStationMarker(Vector2Int cell)
+    {
+        if (stationPrefab == null)
+            return;
+
+        Vector3 position = Map.GetWorldPosition(cell);
+
+        GameObject station = Instantiate(
+            stationPrefab,
+            position,
+            Quaternion.identity,
+            markersRoot
+        );
+
+        station.name = $"Station_{cell.x}_{cell.y}";
     }
 
     private Color GetCellColor(WarehouseCellType type)
@@ -270,6 +477,20 @@ public class WarehouseBuilder : MonoBehaviour
         {
             warehouseRoot.gameObject.SetActive(false);
             Destroy(warehouseRoot.gameObject);
+        }
+
+        if (trafficArrowMesh != null)
+        {
+            Destroy(trafficArrowMesh);
+            trafficArrowMesh = null;
+        }
+    }
+
+    private void OnDestroy()
+    {
+        if (trafficArrowMesh != null)
+        {
+            Destroy(trafficArrowMesh);
         }
     }
 }
