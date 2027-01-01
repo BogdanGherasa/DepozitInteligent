@@ -409,6 +409,19 @@ public class WarehouseBuilder : MonoBehaviour
         }
     }
 
+    public Transform GetRackTransform(int rackId)
+    {
+        if (racksRoot == null)
+            return null;
+
+        int index = rackId - 1;
+
+        if (index < 0 || index >= racksRoot.childCount)
+            return null;
+
+        return racksRoot.GetChild(index);
+    }
+
     private void CreateDefaultRack(
         Vector3 position, int rackId)
     {
