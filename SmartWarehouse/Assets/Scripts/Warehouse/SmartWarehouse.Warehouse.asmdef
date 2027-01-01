@@ -1,0 +1,16 @@
+{
+    "name": "SmartWarehouse.Warehouse",
+    "rootNamespace": "",
+    "references": [
+        "GUID:4bf1315fd74039941922f9d4a923649d"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
