@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
+using TMPro;
 
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
@@ -36,7 +37,6 @@ public class WarehouseCameraController : MonoBehaviour
     private float distance;
     private float maxZoom;
     private float defaultZoom;
-
     private void Awake()
     {
         warehouseCamera = GetComponent<Camera>();
@@ -145,6 +145,21 @@ public class WarehouseCameraController : MonoBehaviour
         Vector2 movement,
         bool fastMovement)
     {
+        if (EventSystem.current != null)
+        {
+            GameObject selected =
+                EventSystem.current.currentSelectedGameObject;
+
+            if (selected != null)
+            {
+                TMP_InputField input =
+                    selected.GetComponentInParent<TMP_InputField>();
+
+                if (input != null && input.isFocused)
+                    return;
+            }
+        }
+
         movement = Vector2.ClampMagnitude(movement, 1f);
 
         Quaternion horizontalRotation =
