@@ -10,6 +10,7 @@ public class WarehouseBuilder : MonoBehaviour
     [SerializeField] private GameObject rackPrefab;
     [SerializeField] private GameObject floorPrefab;
     [SerializeField] private GameObject stationPrefab;
+    [SerializeField] private GameObject palletPrefab;
 
     [Header("Traffic Markings")]
     [SerializeField] private bool showTrafficArrows = true;
@@ -308,19 +309,52 @@ public class WarehouseBuilder : MonoBehaviour
 
     private void CreateStationMarker(Vector2Int cell)
     {
-        if (stationPrefab == null)
-            return;
-
         Vector3 position = Map.GetWorldPosition(cell);
 
-        GameObject station = Instantiate(
-            stationPrefab,
-            position,
-            Quaternion.identity,
-            markersRoot
-        );
+        WarehouseCellType type = Map.GetCellType(cell);
 
-        station.name = $"Station_{cell.x}_{cell.y}";
+        // Station floor markings
+        if (stationPrefab != null)
+        {
+            GameObject station = Instantiate(
+                stationPrefab,
+                position,
+                Quaternion.identity,
+                markersRoot
+            );
+
+            station.name = $"Station_{cell.x}_{cell.y}";
+        }
+
+        // Pallet outside the traffic grid
+        if (palletPrefab != null)
+        {
+            Vector3 palletPosition = position;
+
+            if (type == WarehouseCellType.Receiving)
+            {
+                palletPosition.z += LayoutConfig.CellSize;
+            }
+            else
+            {
+                palletPosition.z -= LayoutConfig.CellSize;
+            }
+
+            GameObject pallet = Instantiate(
+                palletPrefab,
+                palletPosition,
+                Quaternion.identity,
+                markersRoot
+            );
+
+            string stationType =
+                type == WarehouseCellType.Receiving
+                ? "Receiving"
+                : "Shipping";
+
+            pallet.name =
+                $"{stationType}_Pallet_{cell.x}_{cell.y}";
+        }
     }
 
     private Color GetCellColor(WarehouseCellType type)

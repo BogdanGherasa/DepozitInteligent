@@ -155,9 +155,10 @@ MonoBehaviour:
     ShippingStations: 2
     RobotCount: 10
     InitialProductCount: 200
-  rackPrefab: {fileID: 1647860208092676308, guid: 003d8828c73b04d4c808975fe2ee78d0, type: 3}
+  rackPrefab: {fileID: 2499179797803601526, guid: 5efe008e6f4166243a21ea3f5fa7f1a1, type: 3}
   floorPrefab: {fileID: 5671478748718083118, guid: 10398ce2e1749404e843a1f0501b56a8, type: 3}
   stationPrefab: {fileID: 6753947710408048779, guid: e56c8a625b8c1dd4bb5b4a29545deea3, type: 3}
+  palletPrefab: {fileID: 8917673828509986037, guid: b123c9b3cad5e6c46a07eb59c603a469, type: 3}
   showTrafficArrows: 1
   trafficArrowMaterial: {fileID: 2100000, guid: be80fb1a272e11f4ea554846db8e863b, type: 2}
   trafficArrowColor: {r: 0.15, g: 0.2, b: 0.27, a: 1}
